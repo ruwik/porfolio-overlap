@@ -19,9 +19,9 @@ namespace GeekTrust.Response
             _errorMessage = errorMessage;
         }
 
-        public bool HasOverlap()
+        public bool ShouldSendToOutStream()
         {
-            return _overlapPercentage > 0 && string.IsNullOrEmpty(_errorMessage);
+            return _overlapPercentage > 0 || !string.IsNullOrEmpty(_errorMessage);
         }
 
         public override string ToString()

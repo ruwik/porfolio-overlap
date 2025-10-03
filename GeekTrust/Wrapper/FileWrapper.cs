@@ -1,8 +1,10 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace GeekTrust.Wrapper
 {
+    [ExcludeFromCodeCoverage]
     public class FileWrapper: IFileWrapper
     {
         public string ReadAllText(string path)

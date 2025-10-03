@@ -20,21 +20,28 @@ namespace GeekTrust.Manager
             return _funds.Find(f => f.IsNamed(name));
         }
 
-        public List<OverlapResponse> CalculateOverlap(List<string> funds, string comparedFundName)
+        public virtual List<OverlapResponse> CalculateOverlap(List<string> funds, string comparedFundName)
         {
-            return funds.Select(fund => CalculateOverlap(fund, comparedFundName.Trim())).ToList();
+            var emptyResult = new List<OverlapResponse>
+            {
+                new OverlapResponse(Constants.FundNotFound)
+            };
+
+            if (string.IsNullOrEmpty(comparedFundName)) return emptyResult;
+            var newFund = Find(comparedFundName.Trim());
+            if (newFund == null)  return emptyResult;
+            return funds.Select(fund => CalculateOverlap(fund, newFund, comparedFundName)).ToList();
         }
 
-        private OverlapResponse CalculateOverlap(string heldFundName, string comparedFundName)
+        private OverlapResponse CalculateOverlap(string heldFundName, MutualFund newFund, string comparedFundName )
         {
             var existingFund = Find(heldFundName);
-            var newFund = Find(comparedFundName);
-            if (existingFund == null || newFund == null) return new OverlapResponse(Constants.FundNotFound);
+            if (existingFund == null)  return new OverlapResponse(Constants.FundNotFound);
             var overlapPercentage = existingFund.CalculateOverlap(newFund);
             return new OverlapResponse(comparedFundName, heldFundName, overlapPercentage);
         }
 
-        public bool AddStockToFund(string fundName, string stockName)
+        public virtual bool AddStockToFund(string fundName, string stockName)
         {
             var fund = Find(fundName);
             return fund != null && fund.AddStock(stockName);

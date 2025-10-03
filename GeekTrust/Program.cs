@@ -1,5 +1,9 @@
 ﻿using System;
 using System.IO;
+using GeekTrust.Deserlization;
+using GeekTrust.Manager;
+using GeekTrust.Orchestrator;
+using GeekTrust.Wrapper;
 
 namespace GeekTrust
 {
@@ -7,18 +11,23 @@ namespace GeekTrust
     {
         static void Main(string[] args)
         {
-            /*try
+            try
             {
-                string[] inputData = File.ReadAllLines(args[0]));
-                //Add your code here to process the input commands
+                IFileWrapper fileWrapper = new FileWrapper();
+                var fundsDataFilePath = "./data/mutual_funds.json";
+                var inputFilePath = args[0];
+                var mutualFunds = FundsDeserializer.Deserialize(fileWrapper, fundsDataFilePath);
+                var commands = CommandsDeserializer.Deserialize(fileWrapper, inputFilePath);
+                var mutualFundManager = new MutualFundManager(mutualFunds);
+                var outStream = new OutStream();
+                var portfolioManager = new PortfolioManager();
+                var portfolioOrchestrator = new PortfolioOrchestrator(mutualFundManager, outStream, portfolioManager);
+                portfolioOrchestrator.ProcessCommands(commands);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
-                Console.ReadLine();
             }
-            */
-
         }
     }
 }

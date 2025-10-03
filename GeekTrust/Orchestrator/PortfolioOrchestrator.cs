@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Linq;
+using GeekTrust.common;
+using GeekTrust.Manager;
+using GeekTrust.Model;
+using GeekTrust.Response;
+using GeekTrust.Wrapper;
+
+namespace GeekTrust.Orchestrator
+{
+    public class PortfolioOrchestrator
+    {
+        private MutualFundManager _mutualFundManager;
+        private PortfolioManager _portfolioManager;
+        private IOutStream _outStream;
+
+        public PortfolioOrchestrator(MutualFundManager mutualFundManager, IOutStream outStream,  PortfolioManager portfolioManager)
+        {
+            _mutualFundManager = mutualFundManager;
+            _outStream = outStream;
+            _portfolioManager = portfolioManager;
+        }
+
+        private void UpdatePortfolio(List<string> portfolio)
+        {
+            _portfolioManager.UpdatePortfolio(portfolio);
+        }
+
+        private void AddStock(List<string> args)
+        {
+            var fund = args[0];
+            var stockName = string.Join(" ", args.Skip(1));
+            _mutualFundManager.AddStockToFund(fund, stockName);
+        }
+
+        private List<OverlapResponse> CalculateOverlap(List<string> args)
+        {
+            var fund = args[0];
+            return _portfolioManager.CalculateOverlap(_mutualFundManager, fund);
+        }
+
+        private void WriteToOutStream(List<OverlapResponse> response)
+        {
+            foreach (var r in response)
+            {
+                _outStream.WriteToConsole(r.ToString());
+            }
+        }
+
+        public void ProcessCommands(List<Command> commands)
+        {
+            var responses = new List<OverlapResponse>();
+            foreach (var command in commands)
+            {
+                switch (command.Name)
+                {
+                    case Constants.CurrentPortfolio:
+                        UpdatePortfolio(command.Arguments);
+                        break;
+                    case Constants.AddStock:
+                        AddStock(command.Arguments);
+                        break;
+                    case Constants.CalculateOverlap:
+                        responses = responses.Concat(CalculateOverlap(command.Arguments)).ToList();
+                        break;
+                    default:
+                        break;
+                }
+            }
+            WriteToOutStream(responses);
+        }
+    }
+}

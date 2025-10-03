@@ -30,7 +30,7 @@ namespace GeekTrust.Deserlization
             {
                 if (string.IsNullOrEmpty(command.Trim())) continue;
                 var commandWithArgs = command.Trim().Split(' ');
-                var commandName = commandWithArgs[0];
+                var commandName = commandWithArgs[0].Trim();
                 if(!IsValid(commandName)) continue;
                 var arguments = commandWithArgs.Skip(1)
                     .Where(s => !string.IsNullOrWhiteSpace(s.Trim()))
