@@ -98,6 +98,26 @@ namespace GeekTrust.Tests
             Assert.AreEqual("FUND_NOT_FOUND", result[0].ToString());
             Assert.AreEqual("N F3 10.00%", result[1].ToString());
         }
+
+        [Test]
+        public void ShouldReturnEmptyWhenPortfolioNotInitialized()
+        {
+            var result = _portfolioManager.CalculateOverlap(_mockFundManager.Object, "ANY");
+
+            Assert.AreEqual(0, result.Count);
+            _mockFundManager.Verify(m => m.CalculateOverlap(It.IsAny<List<string>>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public void ShouldReturnEmptyWhenPortfolioIsEmpty()
+        {
+            _portfolioManager.UpdatePortfolio(new List<string>());
+
+            var result = _portfolioManager.CalculateOverlap(_mockFundManager.Object, "ANY");
+
+            Assert.AreEqual(0, result.Count);
+            _mockFundManager.Verify(m => m.CalculateOverlap(It.IsAny<List<string>>(), It.IsAny<string>()), Times.Never);
+        }
     }
 }
 

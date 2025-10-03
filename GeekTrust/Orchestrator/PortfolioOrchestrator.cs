@@ -28,14 +28,22 @@ namespace GeekTrust.Orchestrator
 
         private CommandResponse AddStock(List<string> args)
         {
-            var fund = args[0];
+            if (args == null || args.Count == 0 || string.IsNullOrWhiteSpace(args[0].Trim()))
+            {
+                return new CommandResponse(Constants.FundNotFound);
+            }
+            var fund = args[0].Trim();
             var stockName = string.Join(" ", args.Skip(1));
             return _mutualFundManager.AddStockToFund(fund, stockName);
         }
 
         private List<CommandResponse> CalculateOverlap(List<string> args)
         {
-            var fund = args[0];
+            if (args == null || args.Count == 0 || string.IsNullOrWhiteSpace(args[0].Trim()))
+            {
+                return new List<CommandResponse> { new CommandResponse(Constants.FundNotFound) };
+            }
+            var fund = args[0].Trim();
             return _portfolioManager.CalculateOverlap(_mutualFundManager, fund);
         }
 
@@ -65,6 +73,9 @@ namespace GeekTrust.Orchestrator
                         }
                         break;
                     case Constants.CalculateOverlap:
+                        responses = responses.Concat(CalculateOverlap(command.Arguments)).ToList();
+                        break;
+                    case Constants.OverlapPercentage:
                         responses = responses.Concat(CalculateOverlap(command.Arguments)).ToList();
                         break;
                     default:

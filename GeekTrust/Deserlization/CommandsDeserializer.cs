@@ -12,7 +12,7 @@ namespace GeekTrust.Deserlization
         {
             var commandName = command.Trim();
             return commandName == Constants.CurrentPortfolio || commandName == Constants.AddStock ||
-                   commandName == Constants.CalculateOverlap;
+                   commandName == Constants.CalculateOverlap || commandName == Constants.OverlapPercentage;
         }
 
         public static List<Command> Deserialize(IFileWrapper fileWrapper, string path)
@@ -31,7 +31,7 @@ namespace GeekTrust.Deserlization
                 if (string.IsNullOrEmpty(command.Trim())) continue;
                 var commandWithArgs = command.Trim().Split(' ');
                 var commandName = commandWithArgs[0].Trim();
-                if(!IsValid(commandName)) continue;
+                if (!IsValid(commandName)) continue;
                 var arguments = commandWithArgs.Skip(1)
                     .Where(s => !string.IsNullOrWhiteSpace(s.Trim()))
                     .Select(s => s.Trim())

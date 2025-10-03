@@ -154,6 +154,34 @@ namespace GeekTrust.Tests
             _mockPortfolioManager.Verify(pm => pm.CalculateOverlap(It.IsAny<MutualFundManager>(), It.IsAny<string>()), Times.Never);
             _mockOutStream.Verify(x => x.WriteToConsole(It.IsAny<string>()), Times.Never);
         }
+
+        [Test]
+        public void ShouldPrintFundNotFoundWhenAddStockHasNoArgs()
+        {
+            var commands = new List<Command>
+            {
+                new Command("ADD_STOCK", new List<string>())
+            };
+
+            _orchestrator.ProcessCommands(commands);
+
+            _mockOutStream.Verify(x => x.WriteToConsole(Constants.FundNotFound), Times.Once);
+            _mockFundManager.Verify(m => m.AddStockToFund(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public void ShouldPrintFundNotFoundWhenCalculateOverlapHasNoArgs()
+        {
+            var commands = new List<Command>
+            {
+                new Command("CALCULATE_OVERLAP", new List<string>())
+            };
+
+            _orchestrator.ProcessCommands(commands);
+
+            _mockOutStream.Verify(x => x.WriteToConsole(Constants.FundNotFound), Times.Once);
+            _mockPortfolioManager.Verify(pm => pm.CalculateOverlap(It.IsAny<MutualFundManager>(), It.IsAny<string>()), Times.Never);
+        }
     }
 }
 

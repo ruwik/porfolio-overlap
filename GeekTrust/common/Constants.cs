@@ -7,5 +7,6 @@ namespace GeekTrust.common
         public const string CurrentPortfolio = "CURRENT_PORTFOLIO";
         public const string CalculateOverlap = "CALCULATE_OVERLAP";
         public const string AddStock = "ADD_STOCK";
+        public const string OverlapPercentage = "OVERLAP_PERCENTAGE";
     }
 }
