@@ -14,7 +14,7 @@ namespace GeekTrust.Tests
         [SetUp]
         public void Setup()
         {
-            _stocks = new HashSet<string>(){TestStock};
+            _stocks = new HashSet<string>() { TestStock };
             _mutualFund = new MutualFund(Name, _stocks);
         }
 
@@ -86,7 +86,7 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldCalculateNonZeroOverlapWhenFundsHasCommonStock()
         {
-            var otherFundStocks = new HashSet<string>(){TestStock, $"{TestStock}1"};
+            var otherFundStocks = new HashSet<string>() { TestStock, $"{TestStock}1" };
             var other = new MutualFund("first", otherFundStocks);
             var overlap = _mutualFund.CalculateOverlap(other);
             Assert.AreEqual(66.67, overlap);
@@ -102,7 +102,7 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldCalculateZeroOverlapWhenTotalNumberOfStocksIsZero()
         {
-            var stocks = new HashSet<string>(){};
+            var stocks = new HashSet<string>() { };
             var firstFund = new MutualFund("first", stocks);
             var secondFund = new MutualFund("second", stocks);
             var overlap = firstFund.CalculateOverlap(secondFund);
@@ -112,10 +112,33 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldCalculateZeroOverlapWhenThereAreNoOverlappingStocks()
         {
-            var otherFundStocks = new HashSet<string>(){$"{TestStock}1"};
+            var otherFundStocks = new HashSet<string>() { $"{TestStock}1" };
             var other = new MutualFund("first", otherFundStocks);
             var overlap = _mutualFund.CalculateOverlap(other);
             Assert.AreEqual(0.0, overlap);
+        }
+
+        [Test]
+        public void ShouldProduceDifferentHashCodesWhenNameOrStocksDiffer()
+        {
+            var baseStocks = new HashSet<string>() { "A", "B" };
+            var first = new MutualFund("FUND", new HashSet<string>(baseStocks));
+            var differentName = new MutualFund("OTHER", new HashSet<string>(baseStocks));
+            var differentStocks = new MutualFund("FUND", new HashSet<string>() { "A", "C" });
+
+            Assert.IsFalse(first.Equals(differentName));
+            Assert.IsFalse(first.Equals(differentStocks));
+            Assert.AreNotEqual(first.GetHashCode(), differentName.GetHashCode());
+            Assert.AreNotEqual(first.GetHashCode(), differentStocks.GetHashCode());
+        }
+
+        [Test]
+        public void ShouldReturnFalseWhenEqualsIsComparedAgainstNull()
+        {
+            var stocks1 = new HashSet<string>() { "A", "B" };
+            var first = new MutualFund("SAME", stocks1);
+
+            Assert.IsFalse(first.Equals(null));
         }
     }
 }
