@@ -1,20 +1,24 @@
 namespace GeekTrust.Response
 {
-    public class OverlapResponse
+    public class CommandResponse
     {
         private readonly string _newFundName;
         private readonly string _existingFundName;
         private readonly decimal _overlapPercentage;
         private readonly string _errorMessage;
 
-        public OverlapResponse(string newFundName, string existingFundName, decimal overlapPercentage)
+        public CommandResponse()
+        {
+        }
+
+        public CommandResponse(string newFundName, string existingFundName, decimal overlapPercentage)
         {
             _newFundName = newFundName;
             _existingFundName = existingFundName;
             _overlapPercentage = overlapPercentage;
         }
 
-        public OverlapResponse(string errorMessage)
+        public CommandResponse(string errorMessage)
         {
             _errorMessage = errorMessage;
         }

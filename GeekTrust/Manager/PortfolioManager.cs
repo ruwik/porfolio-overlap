@@ -13,7 +13,7 @@ namespace GeekTrust.Manager
             _portfolio = portfolio;
         }
 
-        public virtual List<OverlapResponse> CalculateOverlap(MutualFundManager fundManager, string fundName)
+        public virtual List<CommandResponse> CalculateOverlap(MutualFundManager fundManager, string fundName)
         {
             var responses = fundManager.CalculateOverlap(_portfolio, fundName);
             return responses.Where( r => r.ShouldSendToOutStream()).ToList();

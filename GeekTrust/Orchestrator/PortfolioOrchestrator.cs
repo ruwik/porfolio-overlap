@@ -14,7 +14,7 @@ namespace GeekTrust.Orchestrator
         private PortfolioManager _portfolioManager;
         private IOutStream _outStream;
 
-        public PortfolioOrchestrator(MutualFundManager mutualFundManager, IOutStream outStream,  PortfolioManager portfolioManager)
+        public PortfolioOrchestrator(MutualFundManager mutualFundManager, IOutStream outStream, PortfolioManager portfolioManager)
         {
             _mutualFundManager = mutualFundManager;
             _outStream = outStream;
@@ -26,20 +26,20 @@ namespace GeekTrust.Orchestrator
             _portfolioManager.UpdatePortfolio(portfolio);
         }
 
-        private void AddStock(List<string> args)
+        private CommandResponse AddStock(List<string> args)
         {
             var fund = args[0];
             var stockName = string.Join(" ", args.Skip(1));
-            _mutualFundManager.AddStockToFund(fund, stockName);
+            return _mutualFundManager.AddStockToFund(fund, stockName);
         }
 
-        private List<OverlapResponse> CalculateOverlap(List<string> args)
+        private List<CommandResponse> CalculateOverlap(List<string> args)
         {
             var fund = args[0];
             return _portfolioManager.CalculateOverlap(_mutualFundManager, fund);
         }
 
-        private void WriteToOutStream(List<OverlapResponse> response)
+        private void WriteToOutStream(List<CommandResponse> response)
         {
             foreach (var r in response)
             {
@@ -49,7 +49,7 @@ namespace GeekTrust.Orchestrator
 
         public void ProcessCommands(List<Command> commands)
         {
-            var responses = new List<OverlapResponse>();
+            var responses = new List<CommandResponse>();
             foreach (var command in commands)
             {
                 switch (command.Name)
@@ -58,7 +58,11 @@ namespace GeekTrust.Orchestrator
                         UpdatePortfolio(command.Arguments);
                         break;
                     case Constants.AddStock:
-                        AddStock(command.Arguments);
+                        var response = AddStock(command.Arguments);
+                        if (response.ShouldSendToOutStream())
+                        {
+                            responses.Add(response);
+                        }
                         break;
                     case Constants.CalculateOverlap:
                         responses = responses.Concat(CalculateOverlap(command.Arguments)).ToList();

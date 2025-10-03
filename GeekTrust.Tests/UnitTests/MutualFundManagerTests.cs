@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GeekTrust.common;
 using GeekTrust.Manager;
 using GeekTrust.Model;
 using NUnit.Framework;
@@ -26,7 +27,8 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldAddANewStockToFund()
         {
-            Assert.IsTrue(_mutualFundManager.AddStockToFund(FundName,"New Stock"));
+            var response = _mutualFundManager.AddStockToFund(FundName, "New Stock");
+            Assert.IsFalse(response.ShouldSendToOutStream());
             Assert.IsTrue(_stocks.Contains("New Stock"));
             Assert.IsTrue(_stocks.Contains(TestStock));
             Assert.AreEqual(2, _stocks.Count);
@@ -35,7 +37,8 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldAddANewStockToFundAfterRemovingTrailingAndLeadingSpaces()
         {
-            Assert.IsTrue(_mutualFundManager.AddStockToFund(FundName," New Stock "));
+            var response = _mutualFundManager.AddStockToFund(FundName, " New Stock ");
+            Assert.IsFalse(response.ShouldSendToOutStream());
             Assert.IsTrue(_stocks.Contains("New Stock"));
             Assert.IsTrue(_stocks.Contains(TestStock));
             Assert.AreEqual(2, _stocks.Count);
@@ -44,14 +47,16 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldNotAddAnAlreadyExistingStock()
         {
-            Assert.IsFalse(_mutualFundManager.AddStockToFund(FundName,TestStock));
+            var response = _mutualFundManager.AddStockToFund(FundName,TestStock);
+            Assert.IsFalse(response.ShouldSendToOutStream());
             Assert.AreEqual(1, _stocks.Count);
         }
 
         [Test]
         public void ShouldNotAddAnEmptyStock()
         {
-            Assert.IsFalse(_mutualFundManager.AddStockToFund(FundName,""));
+            var response = _mutualFundManager.AddStockToFund(FundName,"");
+            Assert.IsFalse(response.ShouldSendToOutStream());
             Assert.IsFalse(_stocks.Contains(""));
             Assert.AreEqual(1, _stocks.Count);
         }
@@ -59,14 +64,17 @@ namespace GeekTrust.Tests
         [Test]
         public void ShouldNotAddANullStock()
         {
-            Assert.IsFalse(_mutualFundManager.AddStockToFund(FundName,null));
+            var response = _mutualFundManager.AddStockToFund(FundName, null);
+            Assert.IsFalse(response.ShouldSendToOutStream());
             Assert.AreEqual(1, _stocks.Count);
         }
 
         [Test]
         public void ShouldNotAddStockWhenFundDoesNotExist()
         {
-            Assert.IsFalse(_mutualFundManager.AddStockToFund("NON_EXISTING_FUND","New Stock"));
+            var response = _mutualFundManager.AddStockToFund("NON_EXISTING_FUND", "New Stock");
+            Assert.IsTrue(response.ShouldSendToOutStream());
+            Assert.AreEqual(Constants.FundNotFound, response.ToString());
         }
 
         [Test]

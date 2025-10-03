@@ -20,31 +20,37 @@ namespace GeekTrust.Manager
             return _funds.Find(f => f.IsNamed(name));
         }
 
-        public virtual List<OverlapResponse> CalculateOverlap(List<string> funds, string comparedFundName)
+        private bool FundExists(string name)
         {
-            var emptyResult = new List<OverlapResponse>
-            {
-                new OverlapResponse(Constants.FundNotFound)
-            };
-
-            if (string.IsNullOrEmpty(comparedFundName)) return emptyResult;
-            var newFund = Find(comparedFundName.Trim());
-            if (newFund == null)  return emptyResult;
-            return funds.Select(fund => CalculateOverlap(fund, newFund, comparedFundName)).ToList();
+            var fundName = name.Trim();
+            return !string.IsNullOrEmpty(fundName) && Find(fundName) != null;
         }
 
-        private OverlapResponse CalculateOverlap(string heldFundName, MutualFund newFund, string comparedFundName )
+        public virtual List<CommandResponse> CalculateOverlap(List<string> funds, string comparedFundName)
+        {
+            var emptyResult = new List<CommandResponse>
+            {
+                new CommandResponse(Constants.FundNotFound)
+            };
+            if (!FundExists(comparedFundName)) return emptyResult;
+            return funds.Select(fund => CalculateOverlap(fund, comparedFundName)).ToList();
+        }
+
+        private CommandResponse CalculateOverlap(string heldFundName, string comparedFundName)
         {
             var existingFund = Find(heldFundName);
-            if (existingFund == null)  return new OverlapResponse(Constants.FundNotFound);
+            var newFund = Find(comparedFundName);
+            if (existingFund == null || newFund == null) return new CommandResponse(Constants.FundNotFound);
             var overlapPercentage = existingFund.CalculateOverlap(newFund);
-            return new OverlapResponse(comparedFundName, heldFundName, overlapPercentage);
+            return new CommandResponse(comparedFundName, heldFundName, overlapPercentage);
         }
 
-        public virtual bool AddStockToFund(string fundName, string stockName)
+        public virtual CommandResponse AddStockToFund(string fundName, string stockName)
         {
+            if(!FundExists(fundName)) return new CommandResponse(Constants.FundNotFound);
             var fund = Find(fundName);
-            return fund != null && fund.AddStock(stockName);
+            fund.AddStock(stockName);
+            return new CommandResponse();
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GeekTrust.common;
 using GeekTrust.Orchestrator;
 using GeekTrust.Manager;
 using GeekTrust.Model;
@@ -47,6 +48,9 @@ namespace GeekTrust.Tests
                 new Command("ADD_STOCK", new List<string>{ "FUND_X", "INFY", "TECH" })
             };
 
+            _mockFundManager
+                .Setup(m => m.AddStockToFund("FUND_X", "INFY TECH"))
+                .Returns(new CommandResponse());
             _orchestrator.ProcessCommands(commands);
 
             _mockFundManager.Verify(m => m.AddStockToFund("FUND_X", "INFY TECH"), Times.Once);
@@ -61,10 +65,29 @@ namespace GeekTrust.Tests
                 new Command("ADD_STOCK", new List<string>{ "FUND_X", "INFY", "", "TECH" })
             };
 
+            _mockFundManager
+                .Setup(m => m.AddStockToFund("FUND_X", "INFY  TECH"))
+                .Returns(new CommandResponse());
             _orchestrator.ProcessCommands(commands);
 
             _mockFundManager.Verify(m => m.AddStockToFund("FUND_X", "INFY  TECH"), Times.Once);
             _mockOutStream.Verify(x => x.WriteToConsole(It.IsAny<string>()), Times.Never);
+        }
+        [Test]
+        public void ShouldPrintFundNotFoundWhenFundDoesNotExist()
+        {
+            var commands = new List<Command>
+            {
+                new Command("ADD_STOCK", new List<string>{ "FUND_X", "INFY", "", "TECH" })
+            };
+
+            _mockFundManager
+                .Setup(m => m.AddStockToFund("FUND_X", "INFY  TECH"))
+                .Returns(new CommandResponse(Constants.FundNotFound));
+            _orchestrator.ProcessCommands(commands);
+
+            _mockFundManager.Verify(m => m.AddStockToFund("FUND_X", "INFY  TECH"), Times.Once);
+            _mockOutStream.Verify(x => x.WriteToConsole(Constants.FundNotFound), Times.Once);
         }
 
         [Test]
@@ -76,10 +99,10 @@ namespace GeekTrust.Tests
                 new Command("CALCULATE_OVERLAP", new List<string>{ "NEW" })
             };
 
-            var responses = new List<OverlapResponse>
+            var responses = new List<CommandResponse>
             {
-                new OverlapResponse("FUND_NOT_FOUND"),
-                new OverlapResponse("NEW", "F1", 10m)
+                new CommandResponse("FUND_NOT_FOUND"),
+                new CommandResponse("NEW", "F1", 10m)
             };
 
             _mockPortfolioManager
@@ -104,11 +127,11 @@ namespace GeekTrust.Tests
 
             _mockPortfolioManager
                 .Setup(pm => pm.CalculateOverlap(_mockFundManager.Object, "N1"))
-                .Returns(new List<OverlapResponse> { new OverlapResponse("N1", "F1", 5m) });
+                .Returns(new List<CommandResponse> { new CommandResponse("N1", "F1", 5m) });
 
             _mockPortfolioManager
                 .Setup(pm => pm.CalculateOverlap(_mockFundManager.Object, "N2"))
-                .Returns(new List<OverlapResponse> { new OverlapResponse("N2", "F1", 8m) });
+                .Returns(new List<CommandResponse> { new CommandResponse("N2", "F1", 8m) });
 
             _orchestrator.ProcessCommands(commands);
 

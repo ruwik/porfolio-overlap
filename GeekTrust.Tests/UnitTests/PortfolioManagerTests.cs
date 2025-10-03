@@ -24,10 +24,10 @@ namespace GeekTrust.Tests
             var portfolio = new List<string> { "FUND_A", "FUND_B" };
             _portfolioManager.UpdatePortfolio(portfolio);
 
-            var mfResponses = new List<OverlapResponse>
+            var mfResponses = new List<CommandResponse>
             {
-                new OverlapResponse("NEW", "FUND_A", 10m),
-                new OverlapResponse("NEW", "FUND_B", 0m)
+                new CommandResponse("NEW", "FUND_A", 10m),
+                new CommandResponse("NEW", "FUND_B", 0m)
             };
             _mockFundManager
                 .Setup(m => m.CalculateOverlap(It.IsAny<List<string>>(), "NEW"))
@@ -44,9 +44,9 @@ namespace GeekTrust.Tests
         {
             _portfolioManager.UpdatePortfolio(new List<string> { "FUND_X" });
 
-            var mfResponses = new List<OverlapResponse>
+            var mfResponses = new List<CommandResponse>
             {
-                new OverlapResponse("FUND_NOT_FOUND")
+                new CommandResponse("FUND_NOT_FOUND")
             };
             _mockFundManager
                 .Setup(m => m.CalculateOverlap(It.IsAny<List<string>>(), "ANY"))
@@ -62,10 +62,10 @@ namespace GeekTrust.Tests
         {
             _portfolioManager.UpdatePortfolio(new List<string> { "F1", "F2" });
 
-            var mfResponses = new List<OverlapResponse>
+            var mfResponses = new List<CommandResponse>
             {
-                new OverlapResponse("N", "F1", 0m),
-                new OverlapResponse("N", "F2", 0m)
+                new CommandResponse("N", "F1", 0m),
+                new CommandResponse("N", "F2", 0m)
             };
             _mockFundManager
                 .Setup(m => m.CalculateOverlap(It.IsAny<List<string>>(), "N"))
@@ -81,12 +81,12 @@ namespace GeekTrust.Tests
         {
             _portfolioManager.UpdatePortfolio(new List<string> { "F1", "F2" });
 
-            var mfResponses = new List<OverlapResponse>
+            var mfResponses = new List<CommandResponse>
             {
-                new OverlapResponse("N", "F1", 0m),
-                new OverlapResponse("N", "F2", 0m),
-                new OverlapResponse("FUND_NOT_FOUND"),
-                new OverlapResponse("N", "F3", 10m)
+                new CommandResponse("N", "F1", 0m),
+                new CommandResponse("N", "F2", 0m),
+                new CommandResponse("FUND_NOT_FOUND"),
+                new CommandResponse("N", "F3", 10m)
             };
             _mockFundManager
                 .Setup(m => m.CalculateOverlap(It.IsAny<List<string>>(), "N"))

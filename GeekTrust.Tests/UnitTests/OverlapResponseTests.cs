@@ -3,27 +3,33 @@ using NUnit.Framework;
 
 namespace GeekTrust.Tests
 {
-    public class OverlapResponseTests
+    public class CommandResponseTests
     {
         [Test]
         public void ShouldReturnFalseForShouldSendToOutStreamWhenOverlapPercentIsZero()
         {
-            var overlapResponse = new OverlapResponse("newFund", "existingFund", 0);
-            Assert.IsFalse(overlapResponse.ShouldSendToOutStream());
+            var commandResponse = new CommandResponse("newFund", "existingFund", 0);
+            Assert.IsFalse(commandResponse.ShouldSendToOutStream());
         }
 
         [Test]
         public void ShouldReturnTrueShouldSendToOutStreamWhenResponseHasError()
         {
-            var overlapResponse = new OverlapResponse("error");
-            Assert.IsTrue(overlapResponse.ShouldSendToOutStream());
+            var commandResponse = new CommandResponse("error");
+            Assert.IsTrue(commandResponse.ShouldSendToOutStream());
         }
 
         [Test]
         public void ShouldReturnTrueForShouldSendToOutStreamWhenResponseHasNoErrorAndOverlapPercentIsNotZero()
         {
-            var overlapResponse = new OverlapResponse("newFund", "existingFund", 10);
-            Assert.IsTrue(overlapResponse.ShouldSendToOutStream());
+            var commandResponse = new CommandResponse("newFund", "existingFund", 10);
+            Assert.IsTrue(commandResponse.ShouldSendToOutStream());
+        }
+        [Test]
+        public void ShouldReturnFalseWhenCreatedWithNoData()
+        {
+            var commandResponse = new CommandResponse();
+            Assert.IsFalse(commandResponse.ShouldSendToOutStream());
         }
     }
 }
