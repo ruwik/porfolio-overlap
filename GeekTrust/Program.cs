@@ -14,7 +14,9 @@ namespace GeekTrust
             try
             {
                 IFileWrapper fileWrapper = new FileWrapper();
-                var fundsDataFilePath = "./data/mutual_funds.json";
+                var baseDir = AppContext.BaseDirectory;
+                var fundsDataFilePath = Path.Combine(baseDir, "data", "mutual_funds.json");
+                if (args == null || args.Length == 0) return;
                 var inputFilePath = args[0];
                 var mutualFunds = FundsDeserializer.Deserialize(fileWrapper, fundsDataFilePath);
                 var commands = CommandsDeserializer.Deserialize(fileWrapper, inputFilePath);
@@ -26,7 +28,7 @@ namespace GeekTrust
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
+                return;
             }
         }
     }
